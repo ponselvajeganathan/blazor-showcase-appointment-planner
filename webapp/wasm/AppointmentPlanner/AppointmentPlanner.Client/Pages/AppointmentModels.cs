@@ -13,8 +13,17 @@ namespace AppointmentPlanner.Models
         public string Disease { get; set; }
         public string DepartmentName { get; set; }
         public int DepartmentId { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Doctor is required. Select a doctor.")]
         public int DoctorId { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Patient is required. Select a patient.")]
         public int PatientId { get; set; }
+        [Required(ErrorMessage = "Contact number is required.")]
+        public string ContactNumber { get; set; }
+        [Required(ErrorMessage = "Appointment type is required. Select a type.")]
+        public string AppointmentType { get; set; }
+        [Required(ErrorMessage = "Reason for visit is required.")]
+        public string ReasonForVisit { get; set; }
+        public string Notes { get; set; }
         public string RecurrenceRule { get; set; }
         public string Symptoms { get; set; }
         public bool? IsAllDay { get; set; }

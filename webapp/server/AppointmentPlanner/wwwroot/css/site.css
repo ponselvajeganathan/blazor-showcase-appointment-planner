@@ -353,3 +353,7 @@ ul.nav.flex-column {
   .e-dialog.e-schedule-dialog,.e-quick-popup-wrapper{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;top:0!important;left:0!important}
   body{overflow-x:hidden}
 }
+
+.appt-form input.invalid,.appt-form textarea.invalid,.appt-form .e-error,.appt-form .e-input-group.e-error,.appt-form [aria-invalid="true"]{border:2px solid #B91C1C!important}
+.appt-form .validation-message,.appt-form [role="alert"]{color:#B91C1C;font-size:.85rem}
+.promo-banner{position:static;display:flex;gap:8px;align-items:center;flex-wrap:wrap}

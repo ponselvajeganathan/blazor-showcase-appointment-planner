@@ -17,16 +17,14 @@
 </div>
 <div class="planner-wrapper" style="width: 100%; visibility:@(visible); opacity:@(opacity)">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div class="planner-header">
-
-    </div>
-    <SfSidebar ID="plannerSiderBar" EnableGestures="false" @bind-IsOpen="open" MediaQuery="(min-width: 600px)" Type="SidebarType.Auto" Created="OnCreate" CloseOnDocumentClick="onDocumentClick">
+    <header class="planner-header" aria-label="Appointment Planner"></header>
+    <SfSidebar ID="plannerSiderBar" EnableGestures="false" @bind-IsOpen="open" MediaQuery="(min-width: 1025px)" Type="SidebarType.Auto" Created="OnCreate" CloseOnDocumentClick="onDocumentClick">
         <ChildContent>
             <div class="dock">
                 <div class="info align-center">
 
                  <div class="content nameContent">
-                <h1 class="clinic-name appointment-title">APPOINTMENT PLANNER</h1>
+                <p class="clinic-name appointment-title">APPOINTMENT PLANNER</p>
                 </div>
                 </div>
                 <div class="sideparent menulist">
@@ -89,9 +87,10 @@
         </ChildContent>
     </SfSidebar>
     <main class="main-content" id="main-content">
+        <h1 class="sr-only">Appointment Planner</h1>
         @Body
     </main>
-    <div class="footer">
+    <footer class="footer">
         <div class="footer-container">
             <div class="footer-icon">
                 <img class="footer-logo" src="Appointmentplanner.svg" alt="Appointment planner" />
@@ -107,7 +106,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </footer>
 </div>
 
 @code{

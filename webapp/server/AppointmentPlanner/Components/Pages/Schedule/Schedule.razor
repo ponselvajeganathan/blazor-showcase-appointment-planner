@@ -201,6 +201,7 @@ else if (isDataLoaded)
                                 <ScheduleView Option="@View.Day"></ScheduleView>
                                 <ScheduleView Option="@View.Week"></ScheduleView>
                                 <ScheduleView Option="@View.Month"></ScheduleView>
+                                <ScheduleView Option="@View.Agenda"></ScheduleView>
                             </ScheduleViews>
                             <ScheduleTemplates>
                                 <EditorHeaderTemplate>
@@ -603,6 +604,22 @@ private int CalculateDoctorUtilization(Doctor doctor)
     }
 
     private SfToast toastObj;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                if (await JsRuntime.InvokeAsync<bool>("eval", "window.innerWidth < 768"))
+                {
+                    sceduleView = View.Agenda;
+                    StateHasChanged();
+                }
+            }
+            catch (Exception) { }
+        }
+    }
     private readonly List<string> appointmentTypes = new() { "Consultation", "Follow-up", "Check-up", "Emergency", "Procedure" };
 
     public async Task OnActionCompleted(Syncfusion.Blazor.Schedule.ActionEventArgs<Hospital> args)
