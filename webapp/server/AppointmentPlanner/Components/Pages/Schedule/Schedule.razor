@@ -182,7 +182,7 @@ else if (isDataLoaded)
 
                         </div>
                         <SfSchedule ID="schedule" TValue="Hospital" @ref="scheduleObj" Width="100%" Height="700" CssClass="doctor-appointment-planner" ShowWeekend="false" StartHour="@startHour" EndHour="@endHour" @bind-SelectedDate="@currentDate" WorkDays="@workDay" FirstDayOfWeek="@calendarDayOfWeek" @bind-CurrentView="@sceduleView">
-                            <ScheduleEvents TValue="Hospital" OnPopupOpen="OnPopupOpen" OnPopupClose="OnPopupClose" OnActionBegin="OnActionBegin"></ScheduleEvents>
+                            <ScheduleEvents TValue="Hospital" OnPopupOpen="OnPopupOpen" OnPopupClose="OnPopupClose" OnActionBegin="OnActionBegin" ActionCompleted="OnActionCompleted"></ScheduleEvents>
                             <ScheduleWorkHours Start="08:00" End="21:00"></ScheduleWorkHours>
                             <ScheduleEventSettings DataSource="@scheduleEventData" ResourceColorField="@resourceColorField" AllowEditFollowingEvents="@editUpcoming">
                                 <ScheduleField>
@@ -203,11 +203,64 @@ else if (isDataLoaded)
                                 <ScheduleView Option="@View.Month"></ScheduleView>
                             </ScheduleViews>
                             <ScheduleTemplates>
+                                <EditorHeaderTemplate>
+                                    <span>@(((context as Hospital)?.Id ?? 0) < 1 ? "New Appointment" : "Edit Appointment")</span>
+                                </EditorHeaderTemplate>
+                                <EditorTemplate>
+                                    @{ var appt = context as Hospital; }
+                                    <div class="appt-form" role="group" aria-label="Appointment details">
+                                        <ValidationSummary />
+                                        <fieldset><legend>Patient Information</legend>
+                                            <label for="appt-patient">Patient <span aria-hidden="true">*</span></label>
+                                            <SfComboBox ID="appt-patient" TValue="int" TItem="Patient" @bind-Value="appt.PatientId" DataSource="@Service.Patients" Placeholder="Select patient" AllowFiltering="true" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"},{"aria-describedby","appt-patient-err"}})">
+                                                <ComboBoxFieldSettings Text="Name" Value="Id"></ComboBoxFieldSettings>
+                                                <ComboBoxEvents TValue="int" TItem="Patient" ValueChange="@(a => { if (a.ItemData != null) appt.ContactNumber = a.ItemData.Mobile; })"></ComboBoxEvents>
+                                            </SfComboBox>
+                                            <div id="appt-patient-err" role="alert"><ValidationMessage For="@(() => appt.PatientId)" /></div>
+                                            <label for="appt-pid">Patient ID</label>
+                                            <input id="appt-pid" class="e-input" readonly aria-readonly="true" value="@(appt.PatientId > 0 ? appt.PatientId.ToString() : "")" />
+                                            <label for="appt-contact">Contact Number <span aria-hidden="true">*</span></label>
+                                            <SfTextBox ID="appt-contact" @bind-Value="appt.ContactNumber" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"},{"aria-describedby","appt-contact-err"}})"></SfTextBox>
+                                            <div id="appt-contact-err" role="alert"><ValidationMessage For="@(() => appt.ContactNumber)" /></div>
+                                        </fieldset>
+                                        <fieldset><legend>Provider Information</legend>
+                                            <label for="appt-doctor">Doctor <span aria-hidden="true">*</span></label>
+                                            <SfDropDownList ID="appt-doctor" TValue="int" TItem="Doctor" @bind-Value="appt.DoctorId" DataSource="@resourceDataSource" Placeholder="Select doctor" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"},{"aria-describedby","appt-doctor-err"}})">
+                                                <DropDownListFieldSettings Text="Name" Value="Id"></DropDownListFieldSettings>
+                                                <DropDownListEvents TValue="int" TItem="Doctor" ValueChange="@(a => { if (a.ItemData != null) appt.DepartmentId = a.ItemData.DepartmentId; })"></DropDownListEvents>
+                                            </SfDropDownList>
+                                            <div id="appt-doctor-err" role="alert"><ValidationMessage For="@(() => appt.DoctorId)" /></div>
+                                            <label for="appt-dept">Department</label>
+                                            <input id="appt-dept" class="e-input" readonly aria-readonly="true" value="@(specialistCategory?.FirstOrDefault(d => d.DepartmentId == appt.DepartmentId)?.Text)" />
+                                            <label for="appt-spec">Specialization</label>
+                                            <input id="appt-spec" class="e-input" readonly aria-readonly="true" value="@(resourceDataSource?.FirstOrDefault(d => d.Id == appt.DoctorId)?.Specialization)" />
+                                        </fieldset>
+                                        <fieldset><legend>Appointment Information</legend>
+                                            <label for="appt-type">Appointment Type <span aria-hidden="true">*</span></label>
+                                            <SfDropDownList ID="appt-type" TValue="string" TItem="string" @bind-Value="appt.AppointmentType" DataSource="@appointmentTypes" Placeholder="Select type" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"},{"aria-describedby","appt-type-err"}})"></SfDropDownList>
+                                            <div id="appt-type-err" role="alert"><ValidationMessage For="@(() => appt.AppointmentType)" /></div>
+                                            <label for="appt-reason">Reason for Visit <span aria-hidden="true">*</span></label>
+                                            <SfTextBox ID="appt-reason" @bind-Value="appt.ReasonForVisit" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"},{"aria-describedby","appt-reason-err"}})"></SfTextBox>
+                                            <div id="appt-reason-err" role="alert"><ValidationMessage For="@(() => appt.ReasonForVisit)" /></div>
+                                            <label for="appt-start">Start Time <span aria-hidden="true">*</span></label>
+                                            <SfDateTimePicker ID="appt-start" TValue="DateTime" @bind-Value="appt.StartTime" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"}})"></SfDateTimePicker>
+                                            <label for="appt-end">End Time <span aria-hidden="true">*</span></label>
+                                            <SfDateTimePicker ID="appt-end" TValue="DateTime" @bind-Value="appt.EndTime" Min="@appt.StartTime" HtmlAttributes="@(new Dictionary<string, object>{{"aria-required","true"}})"></SfDateTimePicker>
+                                        </fieldset>
+                                        <fieldset><legend>Optional Information</legend>
+                                            <label for="appt-symptoms">Symptoms</label>
+                                            <SfTextArea ID="appt-symptoms" @bind-Value="appt.Symptoms" RowCount="2"></SfTextArea>
+                                            <label for="appt-notes">Notes</label>
+                                            <SfTextArea ID="appt-notes" @bind-Value="appt.Notes" RowCount="2"></SfTextArea>
+                                        </fieldset>
+                                    </div>
+                                </EditorTemplate>
                                 <DateHeaderTemplate>
                                     <div class="e-custom-date-header date-text" title="@(getDateHeaderText((context as TemplateContext).Date))">@(getDateHeaderText((context as TemplateContext).Date).ToUpper())</div>
                                 </DateHeaderTemplate>
                             </ScheduleTemplates>
                         </SfSchedule>
+                        <SfToast @ref="toastObj" Timeout="3000" Title="" Content="Appointment booked successfully." CssClass="appt-toast" ShowCloseButton="true" HtmlAttributes="@(new Dictionary<string, object>{{"aria-live","polite"},{"role","status"}})"><ToastPosition X="Right" Y="Top"></ToastPosition></SfToast>
                     }
                     else
                     {
@@ -549,9 +602,25 @@ private int CalculateDoctorUtilization(Doctor doctor)
         await scheduleObj.OpenEditorAsync(data, CurrentAction.Add);
     }
 
+    private SfToast toastObj;
+    private readonly List<string> appointmentTypes = new() { "Consultation", "Follow-up", "Check-up", "Emergency", "Procedure" };
+
+    public async Task OnActionCompleted(Syncfusion.Blazor.Schedule.ActionEventArgs<Hospital> args)
+    {
+        if (args.ActionType == ActionType.EventCreate && toastObj != null)
+        {
+            await toastObj.ShowAsync();
+        }
+    }
+
     public void OnPopupOpen(PopupOpenEventArgs<Hospital> args)
     {
         args.Cancel = args.Type == PopupType.QuickInfo && args.Data.Id < 1;
+        if (args.Type == PopupType.Editor && args.Data.Id < 1 && args.Data.DoctorId < 1 && selectedDoctorId != null)
+        {
+            args.Data.DoctorId = selectedDoctorId.Value;
+            args.Data.DepartmentId = resourceDataSource?.FirstOrDefault(d => d.Id == selectedDoctorId)?.DepartmentId ?? 0;
+        }
     }
 
     public void OnPopupClose(PopupCloseEventArgs<Hospital> args)
@@ -595,8 +664,8 @@ private int CalculateDoctorUtilization(Doctor doctor)
                 }
             foreach (Hospital Data in args.AddedRecords)
             {
-                Random random = new Random();
-                Data.PatientId = Data.PatientId == 0 ? random.Next(1, Service.Patients.Max(p => p.Id)) : Data.PatientId;
+                var patient = Service.Patients.FirstOrDefault(p => p.Id == Data.PatientId);
+                Data.Name = string.IsNullOrWhiteSpace(Data.Name) ? $"{patient?.Name} - {Data.AppointmentType}" : Data.Name;
             }
             LiveStatusAnnouncement = "Appointment created.";
         }
