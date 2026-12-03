@@ -90,7 +90,9 @@
         <h1 class="sr-only">Appointment Planner</h1>
         @Body
     </main>
-    <footer class="footer">
+    @if (showPromo)
+    {
+    <footer class="footer" aria-label="Promotion">
         <div class="footer-container">
             <div class="footer-icon">
                 <img class="footer-logo" src="Appointmentplanner.svg" alt="Appointment planner" />
@@ -101,12 +103,16 @@
                     <span><strong> Try our Appointment Planner showcase sample</strong> — build, connect, and customize!</span>
                 </div>
                 <div class="buttons">
+                    <button type="button" class="e-btn promo-btn" @onclick="DismissPromo">Dismiss</button>
+                    <button type="button" class="e-btn promo-btn" @onclick="RemindLater">Remind Me Later</button>
+                    <a href="https://www.syncfusion.com/blazor-components/blazor-scheduler" target="_blank" rel="noopener" class="e-btn promo-btn">Learn More</a>
                     <a href="https://www.syncfusion.com/downloads/blazor?tag=es-seo-blazor-demos-static-menu-trial" target="_blank" class="e-trial-btn e-btn" title="Free Trial Button" role="button"></a>
                     <a href="https://www.syncfusion.com/request-demo?tag=blazor-server-appointment-planner-showcase" target="_blank" class="e-demo-btn e-btn" title="Request Demo Button">Request Demo</a>
                 </div>
             </div>
         </div>
     </footer>
+    }
 </div>
 
 @code{
@@ -126,6 +132,10 @@
     private string hide { get; set; }
     private string opacity { get; set; } = "0";
     private bool open { get; set; }
+    private bool showPromo { get; set; } = true;
+
+    private async Task DismissPromo() { showPromo = false; await JSRuntime.InvokeVoidAsync("promoHide", 3600000); }
+    private async Task RemindLater() { showPromo = false; await JSRuntime.InvokeVoidAsync("promoHide", 300000); }
     private List<NavigationMenu> navigationItems { get; set; }
 
     private void CloseSidePane()
@@ -153,6 +163,7 @@
         {
             this.isDevice = await JSRuntime.InvokeAsync<bool>("checkBrowserDevice");
             this.onDocumentClick = this.isDevice;
+            if (await JSRuntime.InvokeAsync<bool>("promoGetHidden")) { showPromo = false; StateHasChanged(); }
         }
     }
 

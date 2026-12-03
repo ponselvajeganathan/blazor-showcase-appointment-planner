@@ -181,6 +181,18 @@ else if (isDataLoaded)
                             </span>
 
                         </div>
+                        <button type="button" class="e-btn waiting-drawer-toggle" aria-expanded="@showWaitingDrawer" aria-controls="waiting-drawer" @onclick="@(() => showWaitingDrawer = !showWaitingDrawer)">Waiting List (@(waitingList?.Count ?? 0))</button>
+                        <aside id="waiting-drawer" class="waiting-drawer @(showWaitingDrawer ? "open" : "")" aria-label="Waiting list" hidden="@(!showWaitingDrawer)">
+                            <div class="waiting-drawer-head"><h2>Waiting List</h2><button type="button" class="e-btn" @onclick="@(() => showWaitingDrawer = false)" aria-label="Close waiting list">Close</button></div>
+                            @if (waitingList == null || waitingList.Count == 0) { <p role="status">No patients are waiting.</p> }
+                            else {
+                            <ul>
+                                @foreach (var w in waitingList)
+                                {
+                                    <li><strong>@w.Name</strong><br /><span>@getTreatmentDetail(w) · @getEventTime(w)</span></li>
+                                }
+                            </ul> }
+                        </aside>
                         <SfSchedule ID="schedule" TValue="Hospital" @ref="scheduleObj" Width="100%" Height="700" CssClass="doctor-appointment-planner" ShowWeekend="false" StartHour="@startHour" EndHour="@endHour" @bind-SelectedDate="@currentDate" WorkDays="@workDay" FirstDayOfWeek="@calendarDayOfWeek" @bind-CurrentView="@sceduleView">
                             <ScheduleEvents TValue="Hospital" OnPopupOpen="OnPopupOpen" OnPopupClose="OnPopupClose" OnActionBegin="OnActionBegin" ActionCompleted="OnActionCompleted"></ScheduleEvents>
                             <ScheduleWorkHours Start="08:00" End="21:00"></ScheduleWorkHours>
@@ -604,6 +616,7 @@ private int CalculateDoctorUtilization(Doctor doctor)
     }
 
     private SfToast toastObj;
+    private bool showWaitingDrawer;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -611,7 +624,7 @@ private int CalculateDoctorUtilization(Doctor doctor)
         {
             try
             {
-                if (await JsRuntime.InvokeAsync<bool>("eval", "window.innerWidth < 768"))
+                if (await JsRuntime.InvokeAsync<bool>("apptIsMobile"))
                 {
                     sceduleView = View.Agenda;
                     StateHasChanged();

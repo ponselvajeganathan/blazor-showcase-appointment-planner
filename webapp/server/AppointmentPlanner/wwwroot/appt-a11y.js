@@ -13,3 +13,9 @@
     if (e.target.closest && e.target.closest('.e-event-save')) setTimeout(markAndFocus, 150);
   });
 })();
+window.promoGetHidden = function () {
+  var v = sessionStorage.getItem('promoHiddenUntil');
+  return !!v && Date.now() < parseInt(v, 10);
+};
+window.promoHide = function (ms) { sessionStorage.setItem('promoHiddenUntil', String(Date.now() + ms)); };
+window.apptIsMobile = function () { return window.innerWidth < 768; };

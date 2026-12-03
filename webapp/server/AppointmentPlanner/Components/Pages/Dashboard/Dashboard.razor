@@ -194,12 +194,12 @@
                     <!-- Daily Appointment Stats (bar chart with tooltip) -->
                     <div class="dash-card">
                         <div class="dash-card-header">
-                            <h3 class="dash-card-title">Daily Appointment Stats</h3>
+                            <h3 class="dash-card-title">Daily Appointment Volume</h3>
                             <button class="dash-card-actions" title="More" aria-label="More">⋯</button>
                         </div>
-                        <SfChart Height="220px" Width="100%">
+                        <div role="group" aria-label="Daily Appointment Volume chart; a data table is available below"><SfChart Height="220px" Width="100%">
                             <ChartArea><ChartAreaBorder Width="0"></ChartAreaBorder></ChartArea>
-                            <ChartPrimaryXAxis ValueType="@Syncfusion.Blazor.Charts.ValueType.Category" Interval="1">
+                            <ChartPrimaryXAxis ValueType="@Syncfusion.Blazor.Charts.ValueType.Category" Interval="1" LabelIntersectAction="Syncfusion.Blazor.Charts.LabelIntersectAction.Rotate45">
                                 <ChartAxisMajorGridLines Width="0"></ChartAxisMajorGridLines>
                                 <ChartAxisMajorTickLines Width="0"></ChartAxisMajorTickLines>
                                 <ChartAxisLabelStyle Color="#94a3b8" Size="11px"></ChartAxisLabelStyle>
@@ -225,18 +225,25 @@
                                     <ChartCornerRadius TopLeft="6" TopRight="6"></ChartCornerRadius>
                                 </ChartSeries>
                             </ChartSeriesCollection>
-                        </SfChart>
+                        </SfChart></div>
+                        <button type="button" class="chart-table-toggle e-btn" aria-expanded="@showDailyTable" @onclick="@(() => showDailyTable = !showDailyTable)">@(showDailyTable ? "Hide Data Table" : "View Data Table")</button>
+                        @if (showDailyTable)
+                        {
+                            <table class="chart-data-table"><caption>Daily Appointment Volume</caption><thead><tr><th scope="col">Day</th><th scope="col">Clinic</th><th scope="col">Online</th></tr></thead><tbody>
+                                @foreach (var r in dailyAppointments) { <tr><td>@r.Day</td><td>@r.Clinic</td><td>@r.Online</td></tr> }
+                            </tbody></table>
+                        }
                     </div>
 
                     <!-- Appointment Stats (line/spline) -->
                     <div class="dash-card">
                         <div class="dash-card-header">
-                            <h3 class="dash-card-title">Appointment Stats</h3>
+                            <h3 class="dash-card-title">Weekly Appointment Trend</h3>
                             <button class="dash-card-actions" title="More" aria-label="More">⋯</button>
                         </div>
-                        <SfChart Height="220px" Width="100%">
+                        <div role="group" aria-label="Weekly Appointment Trend chart; a data table is available below"><SfChart Height="220px" Width="100%">
                             <ChartArea><ChartAreaBorder Width="0"></ChartAreaBorder></ChartArea>
-                            <ChartPrimaryXAxis ValueType="@Syncfusion.Blazor.Charts.ValueType.Category" Interval="1">
+                            <ChartPrimaryXAxis ValueType="@Syncfusion.Blazor.Charts.ValueType.Category" Interval="1" LabelIntersectAction="Syncfusion.Blazor.Charts.LabelIntersectAction.Rotate45">
                                 <ChartAxisMajorGridLines Width="0"></ChartAxisMajorGridLines>
                                 <ChartAxisMajorTickLines Width="0"></ChartAxisMajorTickLines>
                                 <ChartAxisLabelStyle Color="#94a3b8" Size="11px"></ChartAxisLabelStyle>
@@ -257,7 +264,14 @@
                                     </ChartMarker>
                                 </ChartSeries>
                             </ChartSeriesCollection>
-                        </SfChart>
+                        </SfChart></div>
+                        <button type="button" class="chart-table-toggle e-btn" aria-expanded="@showTrendTable" @onclick="@(() => showTrendTable = !showTrendTable)">@(showTrendTable ? "Hide Data Table" : "View Data Table")</button>
+                        @if (showTrendTable)
+                        {
+                            <table class="chart-data-table"><caption>Weekly Appointment Trend</caption><thead><tr><th scope="col">Day</th><th scope="col">Appointments</th></tr></thead><tbody>
+                                @foreach (var r in appointmentTrend) { <tr><td>@r.Day</td><td>@r.Value</td></tr> }
+                            </tbody></table>
+                        }
                     </div>
                 </div>
             </div>
@@ -266,7 +280,7 @@
             <div class="dash-hero-right">
                 <div class="dash-card donut-card">
                     <div class="dash-card-header">
-                        <h3 class="dash-card-title">Patient Overview</h3>
+                        <h3 class="dash-card-title">Patients by Status</h3>
                         <div class="donut-header-meta">
                             @if (dominantSegment != null)
                             {
@@ -279,7 +293,7 @@
                         </div>
                     </div>
                     <div class="donut-wrap">
-                        <SfAccumulationChart Width="100%" Height="100%">
+                        <div role="group" aria-label="Patients by Status chart; a data table is available below" style="display:contents"><SfAccumulationChart Width="100%" Height="100%">
                             <AccumulationChartSeriesCollection>
                                 <AccumulationChartSeries
                                     DataSource="@donutData"
@@ -293,7 +307,7 @@
                                 </AccumulationChartSeries>
                             </AccumulationChartSeriesCollection>
                             <AccumulationChartLegendSettings Visible="false"></AccumulationChartLegendSettings>
-                        </SfAccumulationChart>
+                        </SfAccumulationChart></div>
                         <div class="donut-center" aria-label="Total patients: @donutTotal">
                             <div class="donut-total">@donutTotal</div>
                             <div class="donut-sub">Patients</div>
@@ -312,6 +326,13 @@
                             </div>
                         }
                     </div>
+                        <button type="button" class="chart-table-toggle e-btn" aria-expanded="@showDonutTable" @onclick="@(() => showDonutTable = !showDonutTable)">@(showDonutTable ? "Hide Data Table" : "View Data Table")</button>
+                        @if (showDonutTable)
+                        {
+                            <table class="chart-data-table"><caption>Patients by Status</caption><thead><tr><th scope="col">Status</th><th scope="col">Patients</th></tr></thead><tbody>
+                                @foreach (var r in donutData) { <tr><td>@r.Category</td><td>@r.Value</td></tr> }
+                            </tbody></table>
+                        }
                 </div>
             </div>
         </div>
@@ -325,13 +346,13 @@
                         @foreach (var t in patientTabs)
                         {
                             var tabName = t;
-                            <button type="button" role="tab" aria-selected="@(activeTab == tabName)"
+                            <button type="button" role="tab" id="tab-@tabName" aria-controls="patients-panel" tabindex="@(activeTab == tabName ? 0 : -1)" aria-selected="@(activeTab == tabName ? "true" : "false")"
                                     class="dash-tab @(activeTab == tabName ? "active" : "")"
                                     @onclick="@(() => activeTab = tabName)">@tabName</button>
                         }
                     </div>
                 </div>
-                <div class="patients-grid">
+                <div class="patients-grid" role="tabpanel" id="patients-panel" aria-labelledby="tab-@activeTab" tabindex="0">
                        @if (filteredPatients.Count() == 0)
                     {
                         <div class="patients-empty" role="status">
@@ -910,6 +931,7 @@ else
 
     private string[] patientTabs = new[] { "Daily", "Weekly", "Monthly", "Yearly" };
     private string activeTab = "Daily";
+    private bool showDailyTable, showTrendTable, showDonutTable;
     private string searchText { get; set; } = string.Empty;
     private bool monthPickerOpen { get; set; }
 

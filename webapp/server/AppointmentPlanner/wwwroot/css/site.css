@@ -357,3 +357,18 @@ ul.nav.flex-column {
 .appt-form input.invalid,.appt-form textarea.invalid,.appt-form .e-error,.appt-form .e-input-group.e-error,.appt-form [aria-invalid="true"]{border:2px solid #B91C1C!important}
 .appt-form .validation-message,.appt-form [role="alert"]{color:#B91C1C;font-size:.85rem}
 .promo-banner{position:static;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.chart-table-toggle{margin:8px 0}
+.chart-data-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:8px}
+.chart-data-table th,.chart-data-table td{border:1px solid #CBD5E1;padding:4px 8px;text-align:left}
+.footer .promo-btn{background:#fff;color:#0F172A;border:1px solid #0F172A;margin-right:6px}
+.footer{position:static!important}
+.waiting-drawer{background:#fff;border:1px solid #CBD5E1;padding:12px;margin:8px 0;max-height:320px;overflow:auto}
+.waiting-drawer[hidden]{display:none}
+.waiting-drawer ul{list-style:none;margin:0;padding:0}
+.waiting-drawer li{padding:6px 0;border-bottom:1px solid #E2E8F0}
+.waiting-drawer-head{display:flex;justify-content:space-between;align-items:center}
+.waiting-drawer-head h2{font-size:1.1rem;margin:0}
+@media screen and (max-width:767px){
+  .waiting-drawer.open{position:fixed;top:0;right:0;bottom:0;width:min(90vw,360px);max-height:none;z-index:1100;margin:0;box-shadow:-4px 0 12px rgba(0,0,0,.3)}
+}
